@@ -1,0 +1,5 @@
+# datasets (downloaded by era4_representation_learning/run_all.sh)
+data/
+__pycache__/
+.ipynb_checkpoints/
+era4_colab_upload.zip
