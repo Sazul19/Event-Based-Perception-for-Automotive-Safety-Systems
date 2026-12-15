@@ -56,7 +56,7 @@ The reproduced results match the paper to within about 0.002 mAP.
 
 ### Street-scene demonstration
 
-The detector was run on 20 COCO val2017 street scenes containing people, cars and traffic lights, showing only road-user classes. Average inference time was **136.3 ms per image** on a T4 GPU. Detections are listed in `results/street_scene_detections.txt`, and the output images are in `results/street_scenes/`.
+The detector was run on 20 COCO val2017 street scenes containing people, cars and traffic lights, showing only road-user classes. Average inference time was **126.5 ms per image** on a T4 GPU. Detections are listed in `results/street_scene_detections.txt`, and the output images are in `results/street_scenes/`.
 
 ## Files
 
