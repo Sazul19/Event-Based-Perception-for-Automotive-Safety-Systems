@@ -1,0 +1,32 @@
+EMS-YOLO (EMS-ResNet34, official COCO weights) - COCO val2017 evaluation
+Hardware: Google Colab, NVIDIA Tesla T4 | Image size: 640 | Time steps: 5 (code default)
+Images: 5000 (4952 with labels, 48 without objects) | Objects: 36335
+
+========================================================================
+          Class   Images  Objects       P       R   mAP@0.5  mAP@.5:.95
+            all     5000    36335   0.643   0.462     0.502       0.306
+------------------------------------------------------------------------
+Road-user classes:
+         person     5000    10777   0.740   0.664     0.719       0.434
+        bicycle     5000      314   0.705   0.427     0.494       0.238
+            car     5000     1918   0.650   0.507     0.539       0.299
+     motorcycle     5000      367   0.739   0.569     0.664       0.341
+            bus     5000      283   0.775   0.678     0.738       0.556
+          truck     5000      414   0.684   0.333     0.416       0.243
+  traffic light     5000      634   0.606   0.423     0.424       0.175
+========================================================================
+Paper (Su et al., 2023), EMS-ResNet34 on COCO: mAP@0.5 = 0.501, mAP@0.5:0.95 = 0.310
+
+Official COCO API (pycocotools):
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.312
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.503
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.324
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.138
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.344
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.443
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.262
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.410
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.445
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.220
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.498
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.609
