@@ -35,7 +35,7 @@ To reproduce the paper's COCO detection result using the authors' official code 
 | Metric | Paper (Su et al., 2023) | This implementation |
 |---|---|---|
 | mAP@0.5 | 0.501 | **0.503** (COCO API) / 0.502 |
-| mAP@0.5:0.95 | 0.310 | **0.312** (COCO API) / 0.306 |
+| mAP@0.5:0.95 | 0.301 | **0.312** (COCO API) / 0.306 |
 
 The reproduced results match the paper to within about 0.002 mAP.
 
