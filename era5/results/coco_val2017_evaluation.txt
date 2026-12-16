@@ -15,7 +15,7 @@ Road-user classes:
           truck     5000      414   0.684   0.333     0.416       0.243
   traffic light     5000      634   0.606   0.423     0.424       0.175
 ========================================================================
-Paper (Su et al., 2023), EMS-ResNet34 on COCO: mAP@0.5 = 0.501, mAP@0.5:0.95 = 0.310
+Paper (Su et al., 2023), EMS-ResNet34 on COCO: mAP@0.5 = 0.501, mAP@0.5:0.95 = 0.301
 
 Official COCO API (pycocotools):
  Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.312
