@@ -1,0 +1,20 @@
+# Model weights, datasets, large outputs
+*.ckpt
+*.pth
+*.pt
+*.zip
+*.npy
+*.npz
+*.mp4
+wandb/
+cache/
+checkpoints/
+source_snapshot/
+__pycache__/
+.ipynb_checkpoints/
+
+# Full visualisation frames; keep hand-picked samples
+**/results/**/*.png
+**/results/**/*.jpg
+!**/samples/*.png
+!**/samples/*.jpg
