@@ -1,0 +1,16 @@
+{
+  "paper": "Recurrent Vision Transformers for Object Detection with Event Cameras (CVPR 2023)",
+  "repository": "https://github.com/uzh-rpg/RVT",
+  "repository_commit": "b80f5683a6e2d5de65d4bde8105d796ccb50dbb1",
+  "dataset": "Gen1 preprocessed",
+  "dataset_crc32_expected": "5acab6f3",
+  "model": "RVT-Base",
+  "checkpoint_url": "https://download.ifi.uzh.ch/rpg/RVT/checkpoints/gen1/rvt-b.ckpt",
+  "checkpoint_path": "/content/drive/MyDrive/RVT_Gen1_Reproduction/checkpoints/rvt_gen1_base.ckpt",
+  "checkpoint_md5": "839317907cb3a44bac1cecb7eefde6bf",
+  "evaluation_batch_size": 8,
+  "confidence_threshold": 0.001,
+  "gpu": "Tesla T4, 15360 MiB, 580.82.07",
+  "python_environment": "Python 3.9; PyTorch 2.0.0; torchvision 0.15.0; CUDA runtime 11.8; PyTorch Lightning 1.8.6",
+  "recorded_utc": "2026-11-15T13:51:23.423471+00:00"
+}

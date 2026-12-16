@@ -1,0 +1,59 @@
+# ---------- Model weights / checkpoints ----------
+*.ckpt
+*.pth
+*.pt
+*.onnx
+checkpoints/
+
+# ---------- Datasets and archives ----------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.h5
+*.hdf5
+cache/
+data/
+datasets/
+
+# ---------- Large generated outputs ----------
+*.npy
+*.npz
+*.pkl
+*.mp4
+*.avi
+*.mov
+
+# ---------- Experiment tracking ----------
+wandb/
+lightning_logs/
+validation_logs/
+tb_logs/
+runs/
+outputs/
+
+# ---------- Copied or cloned source code (has its own .git) ----------
+source_snapshot/
+RVT/
+dagr/
+micromamba-bin/
+mamba-root/
+envs/
+
+# ---------- Visualisation frames: ignore the full sequences ----------
+**/results/**/*.png
+**/results/**/*.jpg
+
+# ...but keep a few hand-picked samples in a "samples" folder
+!**/samples/*.png
+!**/samples/*.jpg
+
+# ---------- Python / Jupyter / OS junk ----------
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
