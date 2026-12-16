@@ -37,7 +37,7 @@ To reproduce the paper's COCO detection result using the authors' official code 
 | mAP@0.5 | 0.501 | **0.503** (COCO API) / 0.502 |
 | mAP@0.5:0.95 | 0.301 | **0.312** (COCO API) / 0.306 |
 
-The reproduced results match the paper to within about 0.002 mAP.
+The reproduced mAP@0.5 matches the paper to within 0.002. The mAP@0.5:0.95 is slightly higher than reported (0.312 vs 0.301), possibly because the released code uses 5 time steps rather than the 4 reported in the paper.
 
 ### Road-user classes (COCO val2017)
 
