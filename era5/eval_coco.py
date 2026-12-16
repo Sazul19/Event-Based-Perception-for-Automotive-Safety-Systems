@@ -110,7 +110,7 @@ def main(opt):
         if names[c] in ROAD_CLASSES:
             print(f'{names[c]:>15}{seen:>9}{nt[c]:>9}{p[i]:>8.3f}{r[i]:>8.3f}{ap50[i]:>10.3f}{ap5095[i]:>12.3f}')
     print('=' * 72)
-    print(f'Paper (Su et al., 2023), EMS-ResNet34 on COCO: mAP@0.5 = 0.501, mAP@0.5:0.95 = 0.310')
+    print(f'Paper (Su et al., 2023), EMS-ResNet34 on COCO: mAP@0.5 = 0.501, mAP@0.5:0.95 = 0.301')
 
     # Official COCO API evaluation
     ann = Path(opt.data).parent / 'annotations' / 'instances_val2017.json'
