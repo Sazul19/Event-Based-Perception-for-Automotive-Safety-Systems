@@ -1,0 +1,53 @@
+{
+  "flags": {
+    "validation_dataset": "../data/N-Cars-split/validation",
+    "training_dataset": "../data/N-Cars-split/training",
+    "log_dir": "runs/sanity/est",
+    "device": "cuda:0",
+    "num_workers": 2,
+    "pin_memory": true,
+    "batch_size": 4,
+    "num_epochs": 2,
+    "save_every_n_epochs": 0,
+    "representation": "est",
+    "seed": 1,
+    "lr": 0.0001,
+    "lr_decay": 0.5,
+    "lr_decay_every_n_epochs": 10,
+    "num_bins": 9,
+    "sensor_height": 100,
+    "sensor_width": 120,
+    "resume": true
+  },
+  "model_kwargs": {
+    "voxel_dimension": [
+      9,
+      100,
+      120
+    ],
+    "num_classes": 2,
+    "representation": "est"
+  },
+  "classes": [
+    "background",
+    "cars"
+  ],
+  "num_training_samples": 13880,
+  "num_validation_samples": 1542,
+  "trainable_parameters": 21333759,
+  "trainable_parameters_representation": 1021,
+  "optimizer": "Adam",
+  "lr_schedule": "ExponentialLR(gamma=0.5) stepped every 10 epochs",
+  "model_selection": "checkpoint with the highest validation accuracy",
+  "command": "main.py --representation est --training_dataset ../data/N-Cars-split/training --validation_dataset ../data/N-Cars-split/validation --log_dir runs/sanity/est --device cuda:0 --num_workers 2 --seed 1 --batch_size 4 --lr 1e-4 --num_epochs 2 --num_bins 9 --sensor_height 100 --sensor_width 120 --save_every_n_epochs 0 --resume true",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "numpy": "2.5.5",
+    "cuda": "13.2",
+    "cudnn": 92600,
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  }
+}
