@@ -1,6 +1,6 @@
 # N-Cars Classification Reproduction Using RPG-ASynet
 
-This project documents a notebook-based experiment using the official [UZH-RPG `rpg_asynet` repository](https://github.com/uzh-rpg/rpg_asynet). The experiment focuses on binary event-based classification on a deterministic, class-stratified 30% subset of the N-Cars dataset.
+This project documents a notebook-based experiment using the official (https://github.com/uzh-rpg/rpg_asynet). The experiment focuses on binary event-based classification on a deterministic, class-stratified 30% subset of the N-Cars dataset.
 
 **Scope:** This is a partial reproduction of the N-Cars classification experiment. It does not reproduce every dataset, task, event representation, or benchmark reported in the original paper.
 
