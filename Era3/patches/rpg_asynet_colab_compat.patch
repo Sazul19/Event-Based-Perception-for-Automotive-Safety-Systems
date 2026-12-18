@@ -1,0 +1,78 @@
+diff --git a/layers/max_pool.py b/layers/max_pool.py
+index b630762..2949f4e 100644
+--- a/layers/max_pool.py
++++ b/layers/max_pool.py
+@@ -92,7 +92,7 @@ class asynMaxPool:
+         # Adjust for padding mode and stride
+         output_locations = (output_locations - self.border_dist).float() / self.filter_stride
+         nr_update_locations = output_locations.shape[0]
+-        output_locations = output_locations.view(-1, self.dimension)
++        output_locations = output_locations.reshape(-1, self.dimension)  # [colab-patch] view->reshape for torch>=1.10
+ 
+         # Check the conditions for a valid index: even and inside frame
+         valid_locations_even = torch.eq(output_locations.int().float(), output_locations).sum(-1) == self.dimension
+diff --git a/models/dense_VGG.py b/models/dense_VGG.py
+index 66c998c..a97780d 100644
+--- a/models/dense_VGG.py
++++ b/models/dense_VGG.py
+@@ -54,7 +54,7 @@ class DenseVGG(nn.Module):
+ 
+     def forward(self, x):
+         x = self.conv_layers(x)
+-        x = x.view(x.size(0), self.linear_input_features)  # flat
++        x = x.reshape(x.size(0), self.linear_input_features)  # [colab-patch] view->reshape for torch>=1.10
+         x = self.linear(x)
+ 
+         return x
+diff --git a/training/trainer.py b/training/trainer.py
+index 10abe7e..494146c 100644
+--- a/training/trainer.py
++++ b/training/trainer.py
+@@ -19,6 +19,11 @@ from models.yolo_detection import nonMaxSuppression
+ from utils.statistics_pascalvoc import BoundingBoxes, BoundingBox, BBType, VOC_Evaluator, MethodAveragePrecision
+ import utils.visualizations as visualizations
+ 
++# [colab-patch] ASYNET_MAX_EPOCHS
++def _max_epochs():
++    v = os.environ.get('ASYNET_MAX_EPOCHS', '')
++    return int(v) if v else float('inf')
++
+ 
+ class AbstractTrainer(abc.ABC):
+     def __init__(self, settings):
+@@ -227,7 +232,7 @@ class FBSparseVGGModel(AbstractTrainer):
+ 
+     def train(self):
+         """Main training and validation loop"""
+-        while True:
++        while self.epoch_step < _max_epochs():
+             if (self.epoch_step % 5) == 0:
+                 self.validationEpoch()
+             self.trainEpoch()
+@@ -354,7 +359,7 @@ class DenseVGGModel(AbstractTrainer):
+ 
+     def train(self):
+         """Main training and validation loop"""
+-        while self.epoch_step <= 6507:
++        while self.epoch_step <= 6507 and self.epoch_step < _max_epochs():
+             if (self.epoch_step % 50) == 0:
+                 self.validationEpoch()
+             self.trainEpoch()
+@@ -478,7 +483,7 @@ class SparseObjectDetModel(AbstractTrainer):
+         """Main training and validation loop"""
+         validation_step = 50 - 48 * (self.settings.dataset_name == 'Prophesee')
+ 
+-        while True:
++        while self.epoch_step < _max_epochs():
+             self.trainEpoch()
+             if (self.epoch_step % validation_step) == (validation_step - 1):
+                 self.validationEpoch()
+@@ -651,7 +656,7 @@ class DenseObjectDetModel(AbstractTrainer):
+         """Main training and validation loop"""
+         validation_step = 50 - 40 * (self.settings.dataset_name == 'Prophesee')
+ 
+-        while True:
++        while self.epoch_step < _max_epochs():
+             self.trainEpoch()
+             if (self.epoch_step % validation_step) == (validation_step - 1):
+                 self.validationEpoch()
