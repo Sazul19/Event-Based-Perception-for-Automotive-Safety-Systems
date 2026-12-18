@@ -1,0 +1,205 @@
+/content/micromamba_root/envs/asynet/lib/python3.7/site-packages/torch/functional.py:445: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2157.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/content/micromamba_root/envs/asynet/lib/python3.7/site-packages/torch/functional.py:445: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2157.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/content/micromamba_root/envs/asynet/lib/python3.7/site-packages/torch/functional.py:445: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2157.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/content/micromamba_root/envs/asynet/lib/python3.7/site-packages/torch/functional.py:445: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2157.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/content/micromamba_root/envs/asynet/lib/python3.7/site-packages/torch/functional.py:445: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2157.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+/content/micromamba_root/envs/asynet/lib/python3.7/site-packages/torch/functional.py:445: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2157.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+using data index: 25
+using data index: 0
+using data index: 5
+using data index: 10
+using data index: 20
+using data index: 15
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/evaluation/sliding_window_flops.py:273: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  requires_grad=False))
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/evaluation/sliding_window_flops.py:273: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  requires_grad=False))
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/evaluation/sliding_window_flops.py:273: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  requires_grad=False))
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/evaluation/sliding_window_flops.py:273: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  requires_grad=False))
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/evaluation/sliding_window_flops.py:273: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  requires_grad=False))
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/evaluation/sliding_window_flops.py:273: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  requires_grad=False))
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/layers/conv_layer_2D.py:145: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  shifted_update_location = update_location + (self.filter_size_tensor // 2)[None, :]
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/layers/conv_layer_2D.py:145: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  shifted_update_location = update_location + (self.filter_size_tensor // 2)[None, :]
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/layers/conv_layer_2D.py:145: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  shifted_update_location = update_location + (self.filter_size_tensor // 2)[None, :]
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/layers/conv_layer_2D.py:145: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  shifted_update_location = update_location + (self.filter_size_tensor // 2)[None, :]
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/layers/conv_layer_2D.py:145: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  shifted_update_location = update_location + (self.filter_size_tensor // 2)[None, :]
+/content/drive/MyDrive/rpg_asynet_workspace/repo/rpg_asynet/layers/conv_layer_2D.py:145: UserWarning: __floordiv__ is deprecated, and its behavior will change in a future version of pytorch. It currently rounds toward 0 (like the 'trunc' function NOT 'floor'). This results in incorrect rounding for negative values. To keep the current behavior, use torch.div(a, b, rounding_mode='trunc'), or for actual floor division, use torch.div(a, b, rounding_mode='floor').
+  shifted_update_location = update_location + (self.filter_size_tensor // 2)[None, :]
+
+ 50%|█████     | 1.00/2.00 [00:09<00:09, 9.08s/Batch Event]using data index: 16
+
+ 50%|█████     | 1.00/2.00 [00:10<00:10, 10.3s/Batch Event]
+ 50%|█████     | 1.00/2.00 [00:11<00:11, 11.0s/Batch Event]using data index: 6
+
+100%|██████████| 2.00/2.00 [00:17<00:00, 8.81s/Batch Event]
+100%|██████████| 2.00/2.00 [00:17<00:00, 8.63s/Batch Event]
+using data index: 11
+
+100%|██████████| 2.00/2.00 [00:18<00:00, 9.78s/Batch Event]
+100%|██████████| 2.00/2.00 [00:18<00:00, 9.48s/Batch Event]
+using data index: 1
+
+100%|██████████| 2.00/2.00 [00:20<00:00, 10.4s/Batch Event]
+100%|██████████| 2.00/2.00 [00:20<00:00, 10.0s/Batch Event]
+using data index: 21
+using data index: 17
+using data index: 26
+using data index: 7
+using data index: 12
+using data index: 2
+using data index: 22
+using data index: 27
+using data index: 18
+using data index: 8
+using data index: 13
+using data index: 28
+using data index: 9
+using data index: 19
+using data index: 23
+using data index: 3
+using data index: 29
+using data index: 30
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 14
+
+ 50%|█████     | 1.00/2.00 [00:07<00:07, 7.18s/Batch Event]using data index: 24
+using data index: 35
+
+100%|██████████| 2.00/2.00 [00:12<00:00, 6.58s/Batch Event]
+100%|██████████| 2.00/2.00 [00:12<00:00, 6.18s/Batch Event]
+using data index: 31
+using data index: 40
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 32
+using data index: 45
+using data index: 36
+using data index: 50
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 4
+
+ 50%|█████     | 1.00/2.00 [00:14<00:14, 14.3s/Batch Event]
+ 50%|█████     | 1.00/2.00 [00:11<00:11, 11.7s/Batch Event]
+100%|██████████| 2.00/2.00 [00:25<00:00, 13.4s/Batch Event]
+100%|██████████| 2.00/2.00 [00:25<00:00, 12.7s/Batch Event]
+using data index: 41
+using data index: 33
+using data index: 46
+using data index: 37
+
+100%|██████████| 2.00/2.00 [00:22<00:00, 11.5s/Batch Event]
+100%|██████████| 2.00/2.00 [00:22<00:00, 11.4s/Batch Event]
+using data index: 51
+using data index: 42
+using data index: 47
+using data index: 34
+using data index: 55
+using data index: 43
+using data index: 48
+using data index: 60
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 44
+
+ 50%|█████     | 1.00/2.00 [00:07<00:07, 7.62s/Batch Event]using data index: 49
+using data index: 52
+using data index: 38
+
+100%|██████████| 2.00/2.00 [00:16<00:00, 8.02s/Batch Event]
+100%|██████████| 2.00/2.00 [00:16<00:00, 8.28s/Batch Event]
+using data index: 61
+using data index: 56
+using data index: 65
+using data index: 70
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 62
+using data index: 39
+
+ 50%|█████     | 1.00/2.00 [00:11<00:11, 11.6s/Batch Event]using data index: 57
+using data index: 63
+using data index: 53
+
+100%|██████████| 2.00/2.00 [00:20<00:00, 10.8s/Batch Event]
+100%|██████████| 2.00/2.00 [00:20<00:00, 10.3s/Batch Event]
+using data index: 71
+using data index: 66
+using data index: 75
+using data index: 54
+using data index: 64
+using data index: 72
+using data index: 67
+using data index: 80
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 85
+
+ 50%|█████     | 1.00/2.00 [00:09<00:09, 9.13s/Batch Event]using data index: 76
+
+100%|██████████| 2.00/2.00 [00:15<00:00, 8.33s/Batch Event]
+100%|██████████| 2.00/2.00 [00:15<00:00, 7.80s/Batch Event]
+using data index: 81
+using data index: 86
+using data index: 58
+using data index: 73
+using data index: 77
+using data index: 68
+using data index: 87
+using data index: 59
+using data index: 74
+using data index: 69
+using data index: 90
+
+  0%|          | 0.00/2.00 [00:00<?, ?Batch Event/s]using data index: 78
+using data index: 82
+using data index: 95
+
+ 50%|█████     | 1.00/2.00 [00:05<00:05, 5.21s/Batch Event]
+100%|██████████| 2.00/2.00 [00:09<00:00, 4.79s/Batch Event]
+100%|██████████| 2.00/2.00 [00:09<00:00, 4.51s/Batch Event]
+using data index: 88
+using data index: 91
+using data index: 96
+using data index: 79
+using data index: 83
+using data index: 97
+using data index: 89
+using data index: 92
+using data index: 98
+using data index: 93
+using data index: 84
+using data index: 94
+using data index: 99
+#Total Length Window          :   25000
+#Events for Update            :   100
+====================================
+Mode:  Asyn Sparse                               
+#Active Sites      :   64391333 +- 31593734  
+====================================
+
+Mode:  Asyn Conventional                               
+#Active Sites      :   133993289 +- 40798030  
+====================================
+
+Mode:  Batch Sparse                               
+#Active Sites      :   75467206 +- 40426244  
+====================================
+
+Mode:  Batch Conventional                               
+#Active Sites      :   321206448 +- 0  
+====================================
+
