@@ -1,0 +1,19 @@
+{
+  "model": "dense_vgg",
+  "representation": "histogram",
+  "checkpoint": "/content/drive/MyDrive/rpg_asynet_workspace/outputs/task1_classification/ncars_30pct/dense_histogram/20261216-162730/checkpoints/model_step_0.pth",
+  "num_test_samples": 2582,
+  "accuracy": 0.4892,
+  "precision_car": 0.0,
+  "recall_car": 0.0,
+  "f1_car": 0.0,
+  "roc_auc": 0.6047,
+  "confusion_matrix": {
+    "tn": 1263,
+    "fp": 0,
+    "fn": 1319,
+    "tp": 0
+  },
+  "eval_seconds": 29.89,
+  "ms_per_sample": 11.58
+}

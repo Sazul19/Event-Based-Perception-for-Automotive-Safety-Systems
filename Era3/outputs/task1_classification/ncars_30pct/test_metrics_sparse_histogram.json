@@ -1,0 +1,19 @@
+{
+  "model": "fb_sparse_vgg",
+  "representation": "histogram",
+  "checkpoint": "/content/drive/MyDrive/rpg_asynet_workspace/outputs/task1_classification/ncars_30pct/sparse_histogram/20261216-161841/checkpoints/model_step_5.pth",
+  "num_test_samples": 2582,
+  "accuracy": 0.8606,
+  "precision_car": 0.8291,
+  "recall_car": 0.9158,
+  "f1_car": 0.8703,
+  "roc_auc": 0.9482,
+  "confusion_matrix": {
+    "tn": 1014,
+    "fp": 249,
+    "fn": 111,
+    "tp": 1208
+  },
+  "eval_seconds": 31.47,
+  "ms_per_sample": 12.19
+}

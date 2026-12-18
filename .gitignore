@@ -1,0 +1,39 @@
+# --- Datasets (large; download/prepare locally) ---
+data/
+*.zip
+*.dat
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# --- Training runs, checkpoints, logs ---
+era4/runs/
+runs/
+*.pth
+*.pt
+*.ckpt
+events.out.tfevents.*
+wandb/
+lightning_logs/
+*.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+.env
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
