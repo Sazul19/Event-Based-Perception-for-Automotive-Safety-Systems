@@ -1,0 +1,16 @@
+{
+  "module_task": "CM4604 Task 5 - recent implementation",
+  "paper": "Low-latency automotive vision with event cameras (Nature, 2024)",
+  "repository": "https://github.com/uzh-rpg/dagr.git",
+  "repository_commit": "0b1d3170bb47827d02036fb1e05a19f9d7dd3241",
+  "experiment": "Official pretrained DAGr inference on DSEC_fragment",
+  "training_performed": false,
+  "demo_no_eval": true,
+  "demo_benchmark_map": null,
+  "detections_file": "/content/drive/MyDrive/DAGr_Reproduction/results/official_example_inference/dsec/detection/temp/detections_zurich_city_13_b.npy",
+  "visualization_directory": "/content/drive/MyDrive/DAGr_Reproduction/results/official_example_inference/dsec/detection/temp/visualization",
+  "video_file": "/content/drive/MyDrive/DAGr_Reproduction/results/DAGr_zurich_city_13_b_demo_visualization.mp4",
+  "inference_log": "/content/drive/MyDrive/DAGr_Reproduction/results/demo_inference_stdout.log",
+  "reproduction_record": "/content/drive/MyDrive/DAGr_Reproduction/metadata/reproduction_record.json",
+  "optional_dsec_evaluation": "Not run"
+}
