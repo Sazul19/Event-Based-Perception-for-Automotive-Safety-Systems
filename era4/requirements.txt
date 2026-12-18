@@ -1,0 +1,10 @@
+# Tested locally with Python 3.12, torch 2.15.0, torchvision 0.29.2, numpy 2.5.4, matplotlib 3.11.2.
+# Lower bounds only: on Google Colab torch/torchvision (with CUDA) are pre-installed and already
+# satisfy them, so `pip install -r requirements.txt` does not download a second PyTorch.
+# The exact versions used by every run are recorded in runs/<mode>/<rep>/config.json.
+torch>=2.1
+torchvision>=0.16
+numpy>=1.24
+tqdm
+tensorboard
+matplotlib>=3.7

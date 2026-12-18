@@ -1,0 +1,4 @@
+.idea
+__pycache__
+# checkpoints and logs (large); the summarised results live in results/
+runs/

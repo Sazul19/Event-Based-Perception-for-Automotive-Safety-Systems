@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Era 4 implementation explained</title>
+<meta name="claude:search" content="A long technical explainer of a research code base that compares fixed and learned event-camera representations (event histogram, voxel grid, Event Spike Tensor) feeding a ResNet-34 classifier on the N-Cars dataset. It walks through the data, each representation, the tensor indexing, training loop, latency benchmark and the bugs fixed, with inline diagrams on a white page with black and vermilion accents. Similar to a methods section or code walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f2ede8);--mut:light-dark(#5f5f5f,#a8a19a);--line:light-dark(#dedede,#3a2f2a);--panel:light-dark(#f3f3f1,#1d1613);--acc:light-dark(#e8380d,#ff6a3d);--accbg:light-dark(#ff4a1c,#ff4a1c);--onacc:#120d0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(36px,6vw,64px);max-width:16ch}
+h2{font-size:clamp(30px,4vw,44px);margin-top:.2em}
+h3{font-size:24px;margin-top:1.4em}
+p,li{max-width:70ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+nav.scroll{display:flex;gap:6px 18px;white-space:nowrap;border-block:1px solid var(--line);padding:10px max(5vw,16px);font-size:15px}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{color:var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:5}}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+html{scroll-padding-top:72px}
+figure{margin:1.4em 0;}
+figure .wrap{overflow-x:auto;background:var(--panel);padding:16px}
+figure svg{display:block;width:100%;height:auto;min-width:560px}
+figcaption{font-size:14.5px;color:var(--mut);margin-top:8px;max-width:80ch}
+svg text{fill:currentColor;font:13px "Instrument Sans",system-ui,sans-serif}
+svg .b{font-weight:600}
+svg .acc{fill:var(--acc);stroke:var(--acc)}
+svg .acct{fill:var(--acc)}
+svg .accs{fill:none;stroke:var(--acc)}
+svg .mt{fill:var(--mut)}
+.status{background:var(--accbg);color:var(--onacc)}
+.status p{margin:0;font-size:clamp(17px,1.7vw,21px);max-width:none}
+.status b{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-size:1.3em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 40px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 32px}
+.card h3{margin-top:0}
+.k{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:clamp(34px,4vw,48px);line-height:1}
+.k.acc{color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:10px;margin:1em 0}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.track{display:flex;height:34px;gap:2px}
+.seg{display:flex;align-items:center;padding:0 8px;font-size:14px;white-space:nowrap;overflow:hidden;border-radius:2px}
+.seg.i{background:var(--ink);color:var(--bg)}.seg.a{background:var(--accbg);color:var(--onacc)}.seg.g{background:var(--line);color:var(--ink)}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+ol.steps{list-style:none;padding:0;margin:1em 0;display:grid;gap:0}
+ol.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);max-width:none}
+ol.steps li>span{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:28px;line-height:1;color:var(--acc)}
+.code{position:relative;background:var(--panel);margin:1em 0}
+.code pre{margin:0;padding:16px}
+.code button{position:absolute;top:6px;right:6px;font:14px "Instrument Sans",sans-serif;min-height:36px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.code button:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pill{display:inline-block;border:1px solid var(--line);padding:0 8px;border-radius:99px;font-size:14px}
+.note{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:1em 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="in">
+<h1>Fixed vs. learned event representations: how the code works</h1>
+<p class="lede">One ResNet-34 classifies N-Cars clips as <i>car</i> or <i>background</i>. The only thing that changes between the three experiments is the step that turns raw camera events into an image-like tensor: a fixed histogram, a fixed voxel grid, or the learnable Event Spike Tensor (EST). Everything else is held identical, so differences in accuracy and speed can be attributed to the representation.</p>
+<figure>
+<div class="wrap">
+<svg id="hero" viewBox="0 0 1100 450" role="img" aria-label="Pipeline: events from the camera are converted by one of three representations (histogram 2 channels, voxel grid 9 channels, EST 18 channels), cropped and resized to 224 by 224, classified by ResNet-34 into car or background; only for EST does the training gradient flow back into the representation.">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker>
+</defs>
+<g fill="none" stroke="currentColor" stroke-width="1.3">
+<rect x="100" y="60" width="200" height="230" stroke-opacity=".35"/>
+<line x1="30" y1="120" x2="100" y2="60" stroke-opacity=".35"/><line x1="230" y1="120" x2="300" y2="60" stroke-opacity=".35"/>
+<line x1="30" y1="350" x2="100" y2="290" stroke-opacity=".35"/><line x1="230" y1="350" x2="300" y2="290"/>
+</g>
+<g id="dots"></g>
+<rect x="30" y="120" width="200" height="230" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="130" y="372" text-anchor="middle">x (120 px)</text>
+<text x="20" y="240" text-anchor="middle" transform="rotate(-90 20 240)">y (100 px)</text>
+<text x="275" y="338">t (100 ms)</text>
+<text x="30" y="400" class="b">Events (x, y, t, p)</text>
+<text x="30" y="418" class="mt">dots: + black, − vermilion (illustration)</text>
+
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M312 210 C350 210 350 110 392 110" marker-end="url(#ar)"/>
+<path d="M312 210 L392 220" marker-end="url(#ar)"/>
+<path d="M312 210 C350 210 350 330 392 330" marker-end="url(#ar)"/>
+</g>
+<g id="stacks"></g>
+<text x="520" y="100" class="b">Histogram</text><text x="520" y="118" class="mt">2 × 100 × 120 · fixed</text>
+<text x="520" y="210" class="b">Voxel grid</text><text x="520" y="228" class="mt">9 × 100 × 120 · fixed</text>
+<text x="520" y="320" class="b acct">EST</text><text x="520" y="338" class="acct">18 × 100 × 120 · learned</text>
+
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M690 110 C725 110 720 215 752 218" marker-end="url(#ar)"/>
+<path d="M690 220 L752 220" marker-end="url(#ar)"/>
+<path d="M690 330 C725 330 720 225 752 222" marker-end="url(#ar)"/>
+</g>
+<rect x="756" y="188" width="92" height="64" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="802" y="214" text-anchor="middle">crop +</text><text x="802" y="232" text-anchor="middle">resize 224²</text>
+<line x1="848" y1="220" x2="872" y2="220" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+<polygon points="876,150 980,182 980,258 876,290" fill="currentColor"/>
+<text x="922" y="225" text-anchor="middle" style="fill:var(--bg)" class="b">ResNet-34</text>
+<line x1="980" y1="220" x2="1004" y2="220" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="1010" y="214" class="b">car or</text><text x="1010" y="232" class="b">background</text>
+
+<path d="M928 292 C928 420 700 420 470 380" class="accs" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ara)"/>
+<text x="600" y="438" class="acct">training gradient also updates the EST kernel (EST only)</text>
+</svg>
+</div>
+<figcaption>The whole experiment in one picture. Three runs share this pipeline; each run plugs in one representation. In the two fixed runs the gradient stops at the ResNet-34 input; in the EST run it continues into the small network that decides how events are drawn into the grid.</figcaption>
+</figure>
+</div>
+</header>
+
+<div class="band status"><div class="in"><p><b>Status: no measured results yet.</b> The code is complete and tested on CPU, but the training runs need a GPU (Colab T4) and have not been run. This page explains how the code works, not what it found.</p></div></div>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#question">Question</a><a href="#data">Data</a><a href="#reps">Representations</a><a href="#tensor">Tensor layout</a><a href="#network">Network</a><a href="#training">Training</a><a href="#timing">Latency</a><a href="#pipeline">Run it</a><a href="#fixes">Issues fixed</a><a href="#caveats">Caveats</a><a href="#literature">Literature</a>
+</nav>
+
+<section class="band" id="question"><div class="in">
+<h2>A controlled experiment: change one thing</h2>
+<p>The research-trends claim is that event-based vision moved from hand-designed event-to-frame conversions (Era 3) to representations learned end-to-end with the task (Era 4). To test that on one dataset, the code trains the same classifier three times and varies only the input representation.</p>
+<div class="grid2">
+<div class="card">
+<h3>Held identical</h3>
+<ul>
+<li>Network: ImageNet-pretrained ResNet-34, first and last layer replaced</li>
+<li>Seed 1, 30 epochs, batch size 4</li>
+<li>Adam, learning rate 1e-4, halved every 10 epochs</li>
+<li>Augmentation: random shift up to ±20 px and horizontal flip</li>
+<li>The exact same sequence of training batches and augmentations</li>
+<li>Checkpoint chosen by best validation accuracy, then one test evaluation</li>
+<li>Same latency benchmark on the same GPU</li>
+</ul>
+</div>
+<div class="card">
+<h3>Varied</h3>
+<ul>
+<li>The representation layer: histogram, voxel grid or EST</li>
+<li>As a consequence, the number of input channels of the first convolution: 2, 9 or 18</li>
+</ul>
+<h3>Measured per run</h3>
+<ul>
+<li>Test accuracy</li>
+<li>Representation time and network time per sample, separately, on the GPU</li>
+<li>Trainable parameters</li>
+<li>Training time</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="data" style="background:var(--panel)"><div class="in">
+<h2>The data: N-Cars, one 100 ms clip per sample</h2>
+<p>An event camera has no frames. Each pixel independently reports a change in brightness as an <b>event</b> <code>(x, y, t, p)</code>: position, timestamp, and polarity <code>p = +1</code> (brighter) or <code>−1</code> (darker). N-Cars clips are 100 ms long from a 120 × 100 pixel sensor; each preprocessed sample is a <code>.npy</code> array of shape <code>[N, 4]</code>, float32, with <code>t</code> in seconds starting at 0. Every sample has at least 500 events.</p>
+<p>The preprocessed zip from the paper's authors has only <code>train/</code> and <code>test/</code>. Choosing the best checkpoint on the test set would leak test information into the result, so <code>prepare_ncars.py</code> holds out a fixed 10% of <code>train/</code> per class as validation. The list of held-out files is stored in the repository (<code>splits/ncars_validation_files.txt</code>), so every machine uses the same split.</p>
+<div class="bars" role="img" aria-label="Of 24,029 samples: 13,880 training, 1,542 validation (both from the original train folder), 8,607 test.">
+<div class="row"><span>Original zip</span><div class="track"><div class="seg i" style="width:64.2%">train/ 15,422</div><div class="seg g" style="width:35.8%">test/ 8,607</div></div></div>
+<div class="row"><span>Used for this study</span><div class="track"><div class="seg i" style="width:57.8%">training 13,880</div><div class="seg a" style="width:6.4%" title="validation 1,542">val</div><div class="seg g" style="width:35.8%">test 8,607</div></div></div>
+</div>
+<p class="small mut">Bar widths are shares of all 24,029 samples. Validation: 748 background + 794 cars. Test: 4,211 background + 4,396 cars, unchanged and used once per model.</p>
+<p><code>prepare_ncars.py</code> builds the three split folders out of symbolic links, so the original files are neither moved nor copied, and <code>main.py</code> can read <code>training/</code>, <code>validation/</code> and <code>testing/</code> as ordinary class folders.</p>
+</div></section>
+
+<section class="band" id="reps"><div class="in">
+<h2>Three ways to turn events into a tensor</h2>
+<p>A CNN needs a dense grid. Each representation answers the same question differently: <i>for every pixel, what number goes into which channel?</i> The three are listed from least to most information kept.</p>
+
+<h3>1. Event histogram (fixed, Era 3)</h3>
+<p>Count the events at each pixel, separately for each polarity. Output <code>2 × 100 × 120</code>. No parameters. When the events happened within the 100 ms is thrown away entirely.</p>
+<figure>
+<div class="wrap">
+<svg viewBox="0 0 760 210" role="img" aria-label="Five events at one pixel at different times, three positive and two negative, become the count 3 in the positive channel and 2 in the negative channel; their times are discarded.">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<line x1="40" y1="110" x2="330" y2="110" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+<text x="335" y="114">t</text>
+<text x="40" y="40" class="b">Events at one pixel (x, y)</text>
+<g font-size="20">
+<circle cx="80" cy="110" r="9" fill="currentColor"/><circle cx="135" cy="110" r="9" class="acc"/><circle cx="185" cy="110" r="9" fill="currentColor"/><circle cx="250" cy="110" r="9" fill="currentColor"/><circle cx="295" cy="110" r="9" class="acc"/>
+</g>
+<text x="80" y="140" text-anchor="middle">+</text><text x="135" y="140" text-anchor="middle" class="acct">−</text><text x="185" y="140" text-anchor="middle">+</text><text x="250" y="140" text-anchor="middle">+</text><text x="295" y="140" text-anchor="middle" class="acct">−</text>
+<text x="40" y="180" class="mt">0 ms</text><text x="330" y="180" text-anchor="end" class="mt">100 ms</text>
+<line x1="370" y1="110" x2="440" y2="110" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+<text x="405" y="98" text-anchor="middle" class="mt">count</text>
+<rect x="460" y="60" width="100" height="100" class="accs" stroke-width="2"/>
+<text x="510" y="125" text-anchor="middle" style="font-size:40px" class="acct b">2</text>
+<text x="510" y="185" text-anchor="middle">channel 0: −</text>
+<rect x="600" y="60" width="100" height="100" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="650" y="125" text-anchor="middle" style="font-size:40px" class="b">3</text>
+<text x="650" y="185" text-anchor="middle">channel 1: +</text>
+</svg>
+</div>
+<figcaption>Histogram for one pixel. Every event adds 1 to its pixel in the channel of its polarity; the timeline on the left is lost. Code: <code>EventHistogram</code> in <code>utils/representations.py</code>.</figcaption>
+</figure>
+
+<h3>2. Voxel grid (fixed, Zhu et al. 2019)</h3>
+<p>Keep time by slicing the clip into <b>C = 9 time bins</b>. Each event's timestamp is first scaled to <code>t* = 8 · (t − t<sub>first</sub>) / (t<sub>last</sub> − t<sub>first</sub>)</code>, so the clip spans bins 0 to 8. The event's polarity (+1 or −1) is then split between the two nearest bins, linearly by distance: the kernel is <code>k(a) = max(0, 1 − |a|)</code>. Polarities are summed with their sign into the same bins, giving <code>9 × 100 × 120</code> and no parameters.</p>
+<figure>
+<div class="wrap">
+<svg viewBox="0 0 720 275" role="img" aria-label="A positive event at t* = 2.4 adds 0.6 to bin 2 and 0.4 to bin 3; a negative event at t* = 6.7 adds minus 0.3 to bin 6 and minus 0.7 to bin 7.">
+<line x1="40" y1="150" x2="690" y2="150" stroke="currentColor" stroke-width="1.5"/>
+<g id="vticks"></g>
+<line x1="240" y1="52" x2="240" y2="150" stroke="currentColor" stroke-dasharray="4 4"/>
+<circle cx="240" cy="46" r="8" fill="currentColor"/>
+<text x="254" y="40" class="b">event A</text><text x="254" y="57">p = +1, t* = 2.4</text>
+<rect x="200" y="90" width="20" height="60" fill="currentColor"/><text x="210" y="84" text-anchor="middle">0.6</text>
+<rect x="275" y="110" width="20" height="40" fill="currentColor"/><text x="285" y="104" text-anchor="middle">0.4</text>
+<line x1="562" y1="52" x2="562" y2="150" class="accs" stroke-dasharray="4 4"/>
+<circle cx="562" cy="46" r="8" class="acc"/>
+<text x="458" y="40" class="b acct">event B</text><text x="400" y="57" class="acct">p = −1, t* = 6.7</text>
+<rect x="500" y="150" width="20" height="30" class="acc"/><text x="510" y="198" text-anchor="middle" class="acct">−0.3</text>
+<rect x="575" y="150" width="20" height="70" class="acc"/><text x="585" y="238" text-anchor="middle" class="acct">−0.7</text>
+</svg>
+</div>
+<figcaption>Linear interpolation in time at one pixel. Event A is 0.4 of the way from bin 2 to bin 3, so bin 2 gets 0.6 and bin 3 gets 0.4. Event B is negative, so its share is subtracted. Coordinates are already whole pixels, so the spatial part of Zhu's bilinear kernel does nothing and only the time part remains. Code: <code>VoxelGrid</code>. Checked against a slow per-event loop on real samples.</figcaption>
+</figure>
+
+<h3>3. Event Spike Tensor, EST (learned, Era 4)</h3>
+<p>EST keeps the two polarities in separate channels <i>and</i> the 9 time bins: <code>2 × 9 = 18 × 100 × 120</code>. It also replaces the fixed triangle kernel with a small neural network, so <b>how an event is spread over the bins is learned</b>. For every event and every bin <code>c = 0…8</code>:</p>
+<div class="code"><button type="button" data-copy="c1">Copy</button><pre id="c1"><code>t_norm = t / t_max_of_this_sample                 # timestamps to [0, 1]
+value  = t_norm * MLP(t_norm - c / 8)             # measurement × learned kernel
+grid[polarity, c, y, x] += value                  # summed over all events</code></pre></div>
+<figure>
+<div class="wrap">
+<svg viewBox="0 0 900 290" role="img" aria-label="The EST kernel is a 1-30-30-1 MLP that takes the distance between an event's time and a bin centre and outputs a weight. It starts as the triangle kernel with half-width 1/8 and is then trained by the classification loss.">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="ar3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs>
+<text x="30" y="30" class="b">Starting kernel (trilinear)</text>
+<line x1="30" y1="220" x2="260" y2="220" stroke="currentColor"/>
+<line x1="145" y1="70" x2="145" y2="225" stroke="currentColor" stroke-opacity=".4"/>
+<polyline points="40,220 90,220 145,100 200,220 250,220" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="90" y="242" text-anchor="middle">−1/8</text><text x="145" y="242" text-anchor="middle">0</text><text x="200" y="242" text-anchor="middle">+1/8</text>
+<text x="145" y="92" text-anchor="middle">1</text>
+<text x="145" y="268" text-anchor="middle" class="mt">τ = t − bin centre</text>
+<text x="300" y="30" class="b">Replaced by a trainable MLP 1 → 30 → 30 → 1</text>
+<g id="mlp"></g>
+<text x="330" y="178" text-anchor="middle">τ</text>
+<text x="600" y="178" text-anchor="middle">k(τ)</text>
+<text x="465" y="260" text-anchor="middle" class="mt">LeakyReLU(0.1), 1,021 weights</text>
+<line x1="630" y1="160" x2="690" y2="160" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar3)"/>
+<rect x="694" y="120" width="180" height="80" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="784" y="152" text-anchor="middle">value = t · k(τ)</text>
+<text x="784" y="174" text-anchor="middle">→ bin c, polarity p</text>
+<path d="M784 205 C784 270 560 280 520 232" class="accs" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ar3a)"/>
+<text x="700" y="268" class="acct">loss gradient</text>
+</svg>
+</div>
+<figcaption>The learned kernel. The MLP is first set to reproduce the triangle on the left (weights loaded from <code>trilinear_init.pth</code>, shipped with the original code). During training the classification loss also updates these 1,021 weights, so the kernel can become wider, asymmetric or otherwise shaped. Because the MLP is evaluated for every event against all 9 bin centres, an event is no longer limited to two bins. Code: <code>QuantizationLayer</code> and <code>ValueLayer</code> in <code>utils/models.py</code>, unchanged from the original authors apart from the empty-sample fix described below.</figcaption>
+</figure>
+
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th>Histogram</th><th>Voxel grid</th><th>EST</th></tr></thead>
+<tbody>
+<tr><td>Keeps polarity separately</td><td>Yes</td><td>No (summed with sign)</td><td>Yes</td></tr>
+<tr><td>Keeps time</td><td>No</td><td>9 bins, fixed kernel</td><td>9 bins, learned kernel</td></tr>
+<tr><td>Value written</td><td>1 per event</td><td>p · k(t* − c)</td><td>t · MLP(t − c/8)</td></tr>
+<tr><td>Output channels</td><td>2</td><td>9</td><td>18</td></tr>
+<tr><td>Trainable parameters in the representation</td><td>0</td><td>0</td><td>1,021</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="tensor" style="background:var(--panel)"><div class="in">
+<h2>How a batch of events becomes a tensor in one GPU call</h2>
+<p>Samples have different numbers of events, so they cannot be stacked into a regular batch. <code>collate_events</code> in <code>utils/loader.py</code> concatenates all events of the batch into one <code>[N, 5]</code> tensor and adds a fifth column <code>b</code> with the sample's index in the batch. All three representations then compute, for every event, its position in one long flat output vector and add its value there with <code>Tensor.put_(index, values, accumulate=True)</code>. The vector is finally reshaped into <code>[B, channels, H, W]</code>.</p>
+<figure>
+<div class="wrap">
+<svg viewBox="0 0 900 300" role="img" aria-label="The flat output vector is ordered by sample, then polarity, then time bin, then image row and column, so the index of an event is x plus W times y plus W H times bin plus W H C times polarity plus 2 W H C times batch index.">
+<g id="layout"></g>
+</svg>
+</div>
+<figcaption>Memory layout of the EST output (the original authors' scheme). Each level is a slice of the one above. An event's flat index is <code>x + W·y + W·H·c + W·H·C·p + 2·W·H·C·b</code>, with polarity mapped to <code>p ∈ {0, 1}</code>. The histogram uses the same scheme without the bin level; the voxel grid without the polarity level.</figcaption>
+</figure>
+<div class="code"><button type="button" data-copy="c2">Copy</button><pre id="c2"><code># utils/representations.py, EventHistogram.forward (shortened)
+x, y, t, p, b = events.t()                     # columns of the [N, 5] tensor
+p01 = (p + 1) / 2                              # polarity -1/+1  ->  0/1
+idx = x + W * y + W * H * p01 + W * H * 2 * b  # flat index of each event
+hist = events.new_zeros(B * 2 * H * W)
+hist.put_(idx.long(), torch.ones_like(x), accumulate=True)
+return hist.view(B, 2, H, W)</code></pre></div>
+<p>The batch size <code>B</code> is now passed in explicitly (<code>len(labels)</code>). The original code read it from the batch index of the last event, which is wrong when the last sample has no events. See <a href="#fixes">issues fixed</a>.</p>
+</div></section>
+
+<section class="band" id="network"><div class="in">
+<h2>The classifier: one ResNet-34 for all three</h2>
+<figure>
+<div class="wrap">
+<svg viewBox="0 0 960 200" role="img" aria-label="The representation of 100 by 120 pixels is centre-cropped to 100 by 100, resized to 224 by 224, passed through a new first convolution with 2, 9 or 18 input channels, the pretrained ResNet-34 body, and a new final layer with 2 outputs.">
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g id="net"></g>
+</svg>
+</div>
+<figcaption>Black boxes are trained from scratch (randomly initialised); the outlined body keeps its ImageNet weights as a starting point and is fine-tuned. All layers are trained. The crop takes the central 100 × 100 pixels of the 100 × 120 sensor, so 10 columns on each side are dropped. Resizing uses nearest-neighbour interpolation.</figcaption>
+</figure>
+<div class="scroll"><table>
+<thead><tr><th>Run</th><th class="n">conv1 weights (64 × C × 7 × 7)</th><th class="n">Representation weights</th><th class="n">Total trainable parameters</th></tr></thead>
+<tbody>
+<tr><td>Histogram</td><td class="n">6,272</td><td class="n">0</td><td class="n">21,282,562</td></tr>
+<tr><td>Voxel grid</td><td class="n">28,224</td><td class="n">0</td><td class="n">21,304,514</td></tr>
+<tr><td>EST</td><td class="n">56,448</td><td class="n">1,021</td><td class="n">21,333,759</td></tr>
+</tbody></table></div>
+<p class="small mut">Totals counted from the built models. They differ by less than 0.25%, so the classifiers are effectively the same size; the comparison is about the input, not model capacity.</p>
+</div></section>
+
+<section class="band" id="training" style="background:var(--panel)"><div class="in">
+<h2>Training loop: train, validate, keep the best</h2>
+<p><code>main.py</code> runs this loop once per representation. Each step writes enough to disk that an interrupted Colab session can continue exactly where it stopped.</p>
+<ol class="steps">
+<li><span>1</span><div><b>Seed everything.</b> <code>random</code>, <code>numpy</code> and <code>torch</code> are seeded with 1, and cuDNN is set to deterministic mode. The training loader gets <b>its own</b> random generator, also seeded with 1. It controls the shuffling and the augmentation seeds of the worker processes, so the three runs see the same batches with the same shifts and flips, even though building the three models uses the global random generator differently.</div></li>
+<li><span>2</span><div><b>Training pass.</b> Shuffled batches of 4 from 13,880 samples, with augmentation; cross-entropy loss; Adam step. Loss and accuracy are averaged over samples.</div></li>
+<li><span>3</span><div><b>Learning-rate step.</b> After epochs 10 and 20 the learning rate is halved (1e-4 → 5e-5 → 2.5e-5), as in the original code.</div></li>
+<li><span>4</span><div><b>Validation pass.</b> All 1,542 validation samples in fixed order, no augmentation, no gradients.</div></li>
+<li><span>5</span><div><b>Model selection.</b> If validation accuracy is the highest so far, save <code>model_best.pth</code>, together with the settings needed to rebuild the model (representation, number of bins, resolution, classes).</div></li>
+<li><span>6</span><div><b>Save progress.</b> <code>last.pth</code> (weights, optimiser, scheduler, every random-generator state) is replaced atomically; <code>history.csv</code> and <code>train_summary.json</code> are updated. With <code>--resume true</code> a restarted run continues from here. On CPU, an interrupted-and-resumed run gave exactly the same per-epoch numbers as an uninterrupted one.</div></li>
+</ol>
+<p>After 30 epochs, <code>testing.py</code> loads <code>model_best.pth</code> and evaluates it once on the 8,607 test samples. Test accuracy is the exact fraction <code>correct / 8,607</code>.</p>
+<p class="note">The original code validated <i>before</i> training in each epoch, so the model after the last epoch was never evaluated and could not be selected. It also selected by lowest validation loss; this project's protocol uses highest validation accuracy.</p>
+</div></section>
+
+<section class="band" id="timing"><div class="in">
+<h2>Latency: timing two stages separately on the GPU</h2>
+<p><code>benchmark.py</code> feeds test samples one at a time (batch size 1, like a live camera) and times the representation and the network separately. GPU work is <b>asynchronous</b>: Python queues a kernel and moves on immediately. Reading a clock without waiting would only measure how long it took to queue the work. So <code>torch.cuda.synchronize()</code> is called before each timestamp to wait until the GPU is actually finished.</p>
+<figure>
+<div class="wrap">
+<svg viewBox="0 0 900 170" role="img" aria-label="Per sample: loading and copying to the GPU are not timed; after a synchronize, t0 is read, the representation runs, synchronize, t1 is read, the network runs, synchronize, t2 is read. Representation time is t1 minus t0, network time is t2 minus t1.">
+<g id="tl"></g>
+</svg>
+</div>
+<figcaption>One timed sample. Segment widths are not to scale. Data loading and the copy to the GPU are identical for all three runs and excluded. The network stage includes the crop and resize, which are also identical for all three.</figcaption>
+</figure>
+<div class="grid3">
+<div><div class="k">50</div><p>warm-up samples processed but not timed (CUDA start-up, memory allocator, kernel selection)</p></div>
+<div><div class="k">8,557</div><p>timed samples: the rest of the test set, so the timing covers the real spread of event counts</p></div>
+<div><div class="k acc">2</div><p>numbers per run: mean ± standard deviation of representation time and of network time, in ms, plus the GPU model name</p></div>
+</div>
+</div></section>
+
+<section class="band" id="pipeline" style="background:var(--panel)"><div class="in">
+<h2>Running it: one script, two modes</h2>
+<p><code>run_all.sh</code> holds all shared hyperparameters in one place and runs every step in order. Re-running it skips finished steps and resumes interrupted training. <code>colab_run.ipynb</code> runs it on a Colab T4 with code, checkpoints and results kept on Google Drive.</p>
+<ol class="steps">
+<li><span>1</span><div><b>Data.</b> Download <code>N-Cars.zip</code> (594 MB) if missing, verify its SHA-256 checksum, unzip.</div></li>
+<li><span>2</span><div><b>Split.</b> <code>prepare_ncars.py</code> builds training / validation / testing folders and prints the split sizes.</div></li>
+<li><span>3</span><div><b>For each of histogram, voxel, EST:</b> <code>main.py</code> (train) → <code>testing.py</code> (test accuracy) → <code>benchmark.py</code> (latency). If one fails, the others still run and the failure is recorded.</div></li>
+<li><span>4</span><div><b>Summarise.</b> <code>summarize_results.py</code> writes <code>results.csv</code>, <code>accuracy_vs_latency.png</code>, <code>training_curves.png</code>, <code>README_results.md</code> and a copy of each run's config. It only reports values found in the run folders; a missing or unfinished run is labelled as such, never filled in.</div></li>
+</ol>
+<div class="scroll"><table>
+<thead><tr><th>Command</th><th>Epochs</th><th>Writes to</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>bash run_all.sh --sanity</code></td><td class="n">2</td><td><code>runs/sanity/</code>, <code>results_sanity/</code></td><td>Check everything works and measure minutes per epoch</td></tr>
+<tr><td><code>bash run_all.sh</code></td><td class="n">30</td><td><code>runs/full/</code>, <code>results/</code></td><td>The actual experiment</td></tr>
+</tbody></table></div>
+
+<h3>Where things are</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>File</th><th>Role</th><th>Origin</th></tr></thead>
+<tbody id="files"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="fixes"><div class="in">
+<h2>Issues found in the original code and fixed</h2>
+<p>The original repository targets Python 3.7, CUDA 10 and the N-Caltech101 dataset. Running it on N-Cars as-is would have silently corrupted inputs, mixed up labels or crashed. Every change is listed with its reason in <code>CHANGES.md</code>; these are the ones that matter for the results.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Problem</th><th>Consequence if left</th><th>Fix</th></tr></thead>
+<tbody id="bugs"></tbody>
+</table></div>
+<h3>The empty-sample crash, measured</h3>
+<div class="grid3">
+<div><div class="k">6</div><p>training samples have all their events close enough to the border that some ±20 px shift removes every event</p></div>
+<div><div class="k">1.3</div><p>expected number of emptied samples in a 30-epoch run, computed over all possible shifts</p></div>
+<div><div class="k acc">72.5%</div><p>chance that a 30-epoch EST run hits at least one and crashes with the original code</p></div>
+</div>
+<p>After the fix, EST output on normal batches is bit-identical to the original layer; empty samples simply give an all-zero input.</p>
+<h3>Porting changes (no effect on results)</h3>
+<ul>
+<li><code>resnet34(pretrained=True)</code> → <code>resnet34(weights=ResNet34_Weights.IMAGENET1K_V1)</code>: same ImageNet weights, new torchvision API.</li>
+<li><code>torch.load(..., weights_only=True)</code>: the PyTorch ≥ 2.6 default, and safe loading.</li>
+<li><code>requirements.txt</code>: pinned Python 3.7 / CUDA 10 wheels replaced by version lower bounds, so Colab's pre-installed PyTorch is used.</li>
+<li><code>--pin_memory</code> parsed correctly (argparse's <code>type=bool</code> treats <code>"False"</code> as true).</li>
+</ul>
+</div></section>
+
+<section class="band" id="caveats" style="background:var(--panel)"><div class="in">
+<h2>Decisions and caveats to state in the report</h2>
+<div class="grid2">
+<div><h3>Own validation split</h3><p>N-Cars ships without one. 10% of the training data per class was held out. Clips in N-Cars come from longer recordings, so neighbouring clips may land in both training and validation; that can make validation accuracy optimistic. It only affects which epoch is chosen, not the test set, which is a separate official split.</p></div>
+<div><h3>Settings of the public code, not the paper</h3><p>Learning rate 1e-4 and batch size 4 are the repository defaults. The paper reports learning rate 1e-5, batch size 100 for N-Cars and halving every 10,000 iterations. Accuracies may therefore differ from the published ones.</p></div>
+<div><h3>One seed per representation</h3><p>Each configuration is trained once. Small accuracy gaps between representations may be within the run-to-run variation, which was not measured. Extra seeds would quantify it.</p></div>
+<div><h3>Not bit-for-bit repeatable</h3><p>Seeds, batch order, augmentations and initial weights are reproducible. But GPU atomic additions in <code>put_</code>, some CUDA backward kernels, and on CPU the multithreaded backward pass of EST's MLP sum floating-point numbers in varying order, so a rerun can differ in the last digits.</p></div>
+<div><h3>Timing scope</h3><p>Per-sample latency at batch size 1 on one GPU, excluding file loading and the copy to the GPU. Not comparable with the paper's figures, which used a CPU for EST and an RTX 2080 Ti for the network.</p></div>
+<div><h3>Input channels differ</h3><p>The first convolution has 2, 9 or 18 input channels, which is inherent to the representations. The parameter difference is under 0.25% (see <a href="#network">the network table</a>).</p></div>
+</div>
+</div></section>
+
+<section class="band" id="literature"><div class="in">
+<h2>Published reference numbers (not measured here)</h2>
+<p>These are copied from the papers to give context. They were produced with different settings and hardware and are kept apart from this project's measurements.</p>
+<div class="scroll"><table>
+<thead><tr><th>Method on N-Cars</th><th class="n">Test accuracy</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>EST, timestamp measurement, learned kernel, ResNet-34</td><td class="n">0.925</td><td>Gehrig et al., ICCV 2019, Table 3</td></tr>
+<tr><td>HATS (linear SVM)</td><td class="n">0.902</td><td>Sironi et al., CVPR 2018; also in Gehrig et al. Table 3</td></tr>
+<tr><td>Voxel grid (polarity), ResNet-34</td><td class="n">0.865</td><td>Gehrig et al., Table 3</td></tr>
+<tr><td>Two-channel image (event count), ResNet-34</td><td class="n">0.861</td><td>Gehrig et al., Table 3</td></tr>
+</tbody></table></div>
+<p class="small mut">Gehrig et al. Table 6 also report 0.38 ms for EST generation (CPU) and 6.47 ms for ResNet-34 inference (GeForce RTX 2080 Ti).</p>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="in small mut">
+<p>Base code: uzh-rpg/rpg_event_representation_learning (Gehrig, Loquercio, Derpanis, Scaramuzza, ICCV 2019), MIT licence. Voxel grid: Zhu, Yuan, Chaney, Daniilidis, CVPR 2019. Event histogram: Maqueda et al., CVPR 2018.</p>
+</div></footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// hero: events from two moving edges in an x-y-t box (seeded, illustration only)
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+let dots='';
+for(let i=0;i<170;i++){
+  const t=rnd(), y=135+rnd()*200, lead=rnd()<0.55;
+  const xe=(lead?80:58)+110*t+(rnd()-0.5)*8;
+  const px=xe+70*t, py=y-60*t;
+  dots+=lead?`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="currentColor"/>`
+            :`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" class="acc"/>`;
+}
+document.getElementById('dots').innerHTML=dots;
+
+// hero: channel stacks
+const stack=(x,y,n,step,cls)=>{let s='';for(let k=n-1;k>=0;k--){s+=`<rect x="${x+k*step}" y="${y-k*step}" width="78" height="56" fill="var(--bg)" stroke-width="1.3" ${cls?'class="acc" style="fill:var(--bg)"':'stroke="currentColor"'}/>`}return s};
+document.getElementById('stacks').innerHTML=stack(400,84,2,9,false)+stack(400,198,9,3.5,false)+stack(400,312,18,1.9,true);
+
+// voxel ticks
+let vt='';for(let i=0;i<9;i++){const x=60+i*75;vt+=`<line x1="${x}" y1="145" x2="${x}" y2="155" stroke="currentColor"/><text x="${x}" y="262" text-anchor="middle" class="mt">bin ${i}</text>`}
+document.getElementById('vticks').innerHTML=vt;
+
+// EST mlp drawing
+{
+ const cols=[[330,[160]],[400,[80,105,130,190,215,240]],[530,[80,105,130,190,215,240]],[600,[160]]];
+ let s='';
+ for(let c=0;c<3;c++){for(const y1 of cols[c][1])for(const y2 of cols[c+1][1])s+=`<line x1="${cols[c][0]}" y1="${y1}" x2="${cols[c+1][0]}" y2="${y2}" stroke="currentColor" stroke-opacity=".18"/>`}
+ for(const [x,ys] of cols)for(const y of ys)s+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>`;
+ s+=`<text x="400" y="165" text-anchor="middle">⋮</text><text x="530" y="165" text-anchor="middle">⋮</text><text x="400" y="62" text-anchor="middle" class="mt">30</text><text x="530" y="62" text-anchor="middle" class="mt">30</text>`;
+ document.getElementById('mlp').innerHTML=s;
+}
+
+// tensor layout
+{
+ const lv=[
+  {y:20,lab:'whole batch',cells:['sample 0','sample 1','…','sample B−1'],hi:1,stride:'step 2·C·H·W per sample'},
+  {y:95,lab:'one sample',cells:['polarity −  (p = 0)','polarity +  (p = 1)'],hi:1,stride:'step C·H·W per polarity'},
+  {y:170,lab:'one polarity',cells:['0','1','2','3','4','5','6','7','8'],hi:3,stride:'step H·W per time bin'},
+ ];
+ const X0=110,X1=690;let s='';
+ lv.forEach((l,li)=>{
+  const w=(X1-X0)/l.cells.length;
+  s+=`<text x="${X0-10}" y="${l.y+24}" text-anchor="end" class="mt">${esc(l.lab)}</text><text x="${X1+14}" y="${l.y+24}">${esc(l.stride)}</text>`;
+  l.cells.forEach((c,i)=>{const x=X0+i*w;const h=i===l.hi;
+   s+=`<rect x="${x+1}" y="${l.y}" width="${w-2}" height="38" ${h?'class="acc" style="fill-opacity:.15"':'fill="none" stroke="currentColor"'} stroke-width="1.3"/><text x="${x+w/2}" y="${l.y+24}" text-anchor="middle">${esc(c)}</text>`});
+  const nx=lv[li+1];const hx=X0+l.hi*w;
+  if(nx)s+=`<line x1="${hx+1}" y1="${l.y+38}" x2="${X0}" y2="${nx.y}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/><line x1="${hx+w-1}" y1="${l.y+38}" x2="${X1}" y2="${nx.y}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/>`;
+  else{const bx=X0+l.hi*w;s+=`<line x1="${bx+1}" y1="${l.y+38}" x2="330" y2="236" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/><line x1="${bx+w-1}" y1="${l.y+38}" x2="470" y2="236" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/>`}
+ });
+ // image grid for one bin
+ for(let r=0;r<4;r++)for(let c=0;c<10;c++)s+=`<rect x="${330+c*14}" y="${236+r*14}" width="14" height="14" ${r===2&&c===6?'class="acc"':'fill="none" stroke="currentColor" stroke-opacity=".5"'}/>`;
+ s+=`<text x="${X0-10}" y="262" text-anchor="end" class="mt">one time bin</text><text x="${X1+14}" y="262">x + W·y inside the image</text><text x="490" y="262" class="acct">pixel (x, y)</text>`;
+ document.getElementById('layout').innerHTML=s;
+}
+
+// network
+{
+ const bx=[
+  {x:10,w:120,t:['representation','C × 100 × 120'],f:0},
+  {x:160,w:110,t:['centre crop','C × 100 × 100'],f:0},
+  {x:300,w:110,t:['resize','C × 224 × 224'],f:0},
+  {x:440,w:120,t:['new conv1','C → 64, 7 × 7'],f:1},
+  {x:590,w:200,t:['ResNet-34 body','ImageNet-pretrained'],f:2},
+  {x:820,w:120,t:['new fc','512 → 2'],f:1},
+ ];
+ let s='';
+ bx.forEach((b,i)=>{
+  s+= b.f===1?`<rect x="${b.x}" y="60" width="${b.w}" height="76" fill="currentColor"/>`
+      : `<rect x="${b.x}" y="60" width="${b.w}" height="76" fill="none" stroke="currentColor" stroke-width="${b.f===2?2.5:1.3}"/>`;
+  const st=b.f===1?' style="fill:var(--bg)"':'';
+  s+=`<text x="${b.x+b.w/2}" y="93" text-anchor="middle" class="b"${st}>${esc(b.t[0])}</text><text x="${b.x+b.w/2}" y="113" text-anchor="middle"${st}>${esc(b.t[1])}</text>`;
+  if(i<bx.length-1){const n=bx[i+1];s+=`<line x1="${b.x+b.w+2}" y1="98" x2="${n.x-4}" y2="98" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>`}
+ });
+ s+=`<text x="500" y="165" text-anchor="middle" class="mt">C = 2 (histogram), 9 (voxel grid), 18 (EST)</text><text x="880" y="165" text-anchor="middle" class="mt">car / background</text>`;
+ document.getElementById('net').innerHTML=s;
+}
+
+// latency timeline
+{
+ let s=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/></pattern></defs>`;
+ s+=`<rect x="20" y="40" width="300" height="50" fill="url(#hatch)" stroke="currentColor" stroke-opacity=".4"/><text x="170" y="70" text-anchor="middle">load .npy · collate · copy to GPU</text><text x="170" y="112" text-anchor="middle" class="mt">not timed</text>`;
+ s+=`<rect x="360" y="40" width="150" height="50" class="acc"/><text x="435" y="70" text-anchor="middle" style="fill:var(--onacc)" class="b">representation</text>`;
+ s+=`<rect x="550" y="40" width="320" height="50" fill="currentColor"/><text x="710" y="70" text-anchor="middle" style="fill:var(--bg)" class="b">network: crop, resize, ResNet-34</text>`;
+ [[340,'sync, t0','middle'],[530,'sync, t1','middle'],[890,'sync, t2','end']].forEach(([x,l,a])=>{s+=`<line x1="${x}" y1="28" x2="${x}" y2="102" stroke="currentColor" stroke-width="2"/><text x="${a==='end'?x+6:x}" y="20" text-anchor="${a}">${l}</text>`});
+ s+=`<text x="435" y="130" text-anchor="middle" class="acct">t1 − t0</text><text x="710" y="130" text-anchor="middle">t2 − t1</text>`;
+ document.getElementById('tl').innerHTML=s;
+}
+
+// files table
+{
+ const F=[
+  ['run_all.sh','Runs everything with the shared hyperparameters','new'],
+  ['prepare_ncars.py','Validation split, split folders, prints split sizes','new'],
+  ['main.py','Training loop, model selection, resume, logs','original, extended'],
+  ['testing.py','Test accuracy of the best checkpoint','original, fixed'],
+  ['benchmark.py','Per-sample representation and network latency','new'],
+  ['summarize_results.py','results.csv, plots, README_results.md','new'],
+  ['utils/representations.py','EventHistogram and VoxelGrid','new'],
+  ['utils/models.py','EST layers (original) and the classifier with --representation','original, extended'],
+  ['utils/dataset.py','Reads class folders of .npy files, augmentation','original, fixed'],
+  ['utils/loader.py','Batching events into one [N, 5] tensor, seeded shuffling','original, extended'],
+  ['splits/ncars_validation_files.txt','The 1,542 held-out validation files','new'],
+  ['CHANGES.md','Every change from the original code, with reasons','new'],
+  ['colab_run.ipynb','Runs the experiment on a Colab T4','new'],
+ ];
+ document.getElementById('files').innerHTML=F.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+
+// bug table
+{
+ const B=[
+  ['Augmentation assumed the 180 × 240 sensor of N-Caltech101; N-Cars is 100 × 120','Shifted events outside the sensor were written into wrong pixels, silently','Resolution passed to the augmentations'],
+  ['Class folders read in os.listdir order, which is arbitrary','Car and background labels could swap between training and test folders','Folders and files sorted'],
+  ['Validation ran before training in each epoch','The model after the final epoch was never evaluated or selectable','Train first, then validate'],
+  ['Batch size read from the last event; EST took the max() of an empty tensor','Any sample emptied by a random shift crashes EST (see below)','Batch size passed explicitly; empty samples skipped; 0/0 guarded'],
+  ['Hard-coded 101 classes and N-Caltech resolution in the model','Wrong network shape for N-Cars','Classes and resolution from data and flags'],
+  ['Checkpoints written to a fixed log/ folder','Runs overwrote each other','Written to each run\'s own folder'],
+  ['testing.py imported modules from the wrong path','Test script did not run','Imports fixed; model rebuilt from checkpoint settings'],
+  ['Loss and accuracy averaged per batch; loss tensors accumulated','Smaller last batch over-weighted; autograd history kept all epoch','Averaged per sample with .item()'],
+ ];
+ document.getElementById('bugs').innerHTML=B.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+}
+
+// copy buttons
+for(const b of document.querySelectorAll('[data-copy]')){
+ b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+  setTimeout(()=>{b.textContent='Copy'},1600);
+ });
+}
+}
+</script>
+</body>
+</html>

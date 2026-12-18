@@ -1,0 +1,11 @@
+N-Cars split sizes (number of samples)
+split                 background        cars     total
+------------------------------------------------------
+original train/             7482        7940     15422
+original test/              4211        4396      8607
+------------------------------------------------------
+training (used)             6734        7146     13880
+validation (used)            748         794      1542
+testing (used)              4211        4396      8607
+
+Validation = 1542 files held out from original train/ (list: splits/ncars_validation_files.txt); the test split is unchanged.
