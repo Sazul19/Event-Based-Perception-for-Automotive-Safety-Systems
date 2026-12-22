@@ -1,0 +1,41 @@
+{
+  "paper": "Low-latency automotive vision with event cameras (Nature, 2024)",
+  "repository": "https://github.com/uzh-rpg/dagr.git",
+  "repository_commit": "0b1d3170bb47827d02036fb1e05a19f9d7dd3241",
+  "dependency_commits": {
+    "detectron2": "32bd159d7263683e39bf4e87e5c4ac88bad2fd73",
+    "YOLOX": "618fd8c08b2bc5fac9ffbb19a3b7e039ea0d5b9a",
+    "dsec-det": "81e381dc0fc1b1a540a604a970a37de038abb83b"
+  },
+  "experiment": "Official pretrained DSEC-Detection example fragment; inter-frame inference",
+  "checkpoint_url": "https://download.ifi.uzh.ch/rpg/dagr/data/dagr_s_50.pth",
+  "checkpoint_path_drive": "/content/drive/MyDrive/DAGr_Reproduction/cache/dagr_s_50.pth",
+  "checkpoint_sha256": "1f9d0b7e408e2abd70aa014ab38073caa7a9019abf27d68240e24a3440678b17",
+  "demo_dataset_url": "https://download.ifi.uzh.ch/rpg/dagr/data/DSEC_fragment.zip",
+  "demo_dataset_zip_path_drive": "/content/drive/MyDrive/DAGr_Reproduction/cache/DSEC_fragment.zip",
+  "demo_dataset_zip_sha256": "ced69ff076f0af493290339179b900f90f1100f7839437237215351cc9db28bf",
+  "demo_dataset_root_runtime": "/content/dagr/data/DSEC_fragment",
+  "configuration": "config/dagr-s-dsec.yaml",
+  "use_image": true,
+  "image_backbone": "resnet50",
+  "batch_size": 1,
+  "num_interframe_steps": 10,
+  "no_eval": true,
+  "benchmark_map_available": false,
+  "explanation": "The official demo command uses --no_eval; outputs are detections and visualisations, not benchmark mAP.",
+  "detection_file": "/content/drive/MyDrive/DAGr_Reproduction/results/official_example_inference/dsec/detection/temp/detections_zurich_city_13_b.npy",
+  "detection_count": 2089,
+  "visualization_directory": "/content/drive/MyDrive/DAGr_Reproduction/results/official_example_inference/dsec/detection/temp/visualization",
+  "visualization_png_count": 195,
+  "video_path": "/content/drive/MyDrive/DAGr_Reproduction/results/DAGr_zurich_city_13_b_demo_visualization.mp4",
+  "gpu": "Tesla T4, 15360 MiB, 580.82.07",
+  "cuda_arch_built_for": "7.5",
+  "host_compiler": "gcc-10",
+  "nvcc": [
+    "Cuda compilation tools, release 11.3, V11.3.122",
+    "Build cuda_11.3.r11.3/compiler.30059648_0"
+  ],
+  "software_versions": "{'python': '3.8.20', 'torch': '1.11.0+cu113', 'torchvision': '0.12.0+cu113', 'torch_cuda': '11.3', 'torch_geometric': '2.2.0'}",
+  "inference_log": "/content/drive/MyDrive/DAGr_Reproduction/results/demo_inference_stdout.log",
+  "environment_method": "micromamba base env (Python 3.8) + pip PyTorch 1.11.0+cu113 + conda CUDA 11.3.1 toolchain"
+}
